@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SASA Diagnostics Test Finder</title>
+<meta name="theme-color" content="#141d2b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SASA Tests">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, calm, trustworthy — a lab front desk tool
+   IDEA: the lab's printed rate card turned into a live lookup counter
+   PICTURE: the search field and its live results are the picture
+   COLOUR and TYPE: brand navy + logo gold, blood-drop red as the one sharp accent; Montserrat (logo lettering) + Inter
+   LAYOUT: navy brand band, centred search, result rows with price columns that align right */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5f7,#0b111b);--card:light-dark(#ffffff,#121a27);--ink:light-dark(#141b26,#e8ebf0);
+--mute:light-dark(#5d6675,#93a0b3);--line:light-dark(#e3e6eb,#222d3d);--navy:#141d2b;--navy2:#1d293b;
+--gold:light-dark(#9a7631,#d2ad62);--goldl:#d9b56c;--red:#b3122a;--hl:light-dark(#fbefd2,#3b3020);--sel:light-dark(#f6f1e6,#1a2333)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}
+.top{background:radial-gradient(120% 140% at 50% 0%,var(--navy2),var(--navy) 60%);color:#eef1f5;padding:22px max(5vw,16px) 88px;position:relative}
+.brand{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.brand img{width:56px;height:56px;border-radius:50%;box-shadow:0 0 0 1px #d9b56c55,0 6px 18px #0006}
+.brand b{display:block;font:700 20px/1.1 Montserrat,sans-serif;letter-spacing:.02em}
+.brand span{font-size:13px;color:var(--goldl)}
+.iso{margin-left:auto;border:1px solid #d9b56c88;color:var(--goldl);border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap}
+.hero{max-width:960px;margin:40px auto 0;text-align:center}
+h1{font:600 clamp(28px,4.4vw,44px)/1.08 Montserrat,sans-serif;margin:0 0 10px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--goldl)}
+.sub{color:#b8c2d1;margin:0 auto;max-width:56ch}
+main{flex:1;width:100%;max-width:960px;margin:-58px auto 0;padding:0 max(3vw,12px) 40px;position:relative}
+.sbox{background:var(--card);border-radius:18px;box-shadow:0 18px 50px #0b142333,0 2px 6px #0b142322;border:1px solid var(--line);padding:10px;display:flex;align-items:center;gap:6px}
+.sbox svg{flex:none;margin:0 6px 0 10px;color:var(--gold)}
+#q{flex:1;border:0;background:transparent;outline:0;font-size:19px;height:52px;padding:0 4px}
+#q::placeholder{color:var(--mute)}#q::-webkit-search-cancel-button{display:none}
+.kbd{border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:13px;color:var(--mute)}
+.clr{border:0;background:var(--sel);border-radius:10px;height:44px;padding:0 14px;cursor:pointer;color:var(--mute)}
+.clr[hidden]{display:none}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:16px 4px 12px;color:var(--mute);font-size:14px}
+.bar .n{color:var(--ink);font-weight:600}
+.sw{margin-left:auto;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;min-height:44px}
+.sw input{appearance:none;width:42px;height:24px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;transition:.2s;margin:0}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:.2s}
+.sw input:checked{background:var(--gold)}.sw input:checked::after{left:21px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 16px;height:40px;cursor:pointer;font-size:15px}
+.chip:hover{border-color:var(--gold);color:var(--gold)}
+.hint{margin:22px 4px 0;color:var(--mute);font-size:14px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.head,.row{display:grid;grid-template-columns:minmax(0,1fr) 140px 110px 100px 72px;align-items:center;gap:14px;padding:14px 18px}
+.head{font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);padding-block:10px;background:var(--sel)}
+.head .r,.row .r{text-align:right}
+.row{border-top:1px solid var(--line);cursor:pointer;transition:background .12s}
+.row:first-of-type{border-top:0}
+.row:hover,.row.on{background:var(--sel)}
+.nm{font-weight:500;line-height:1.35}
+.nm mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
+.tube{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--mute);white-space:nowrap}
+.tube i{width:10px;height:14px;border-radius:3px 3px 5px 5px;background:var(--c);box-shadow:inset 0 3px 0 #0003;flex:none}
+.mrp{font:600 19px/1 Inter;white-space:nowrap;font-variant-numeric:tabular-nums}
+.b2b{font-weight:500;white-space:nowrap;color:var(--gold);font-variant-numeric:tabular-nums}
+.lb{display:none}
+.cp{border:1px solid var(--line);background:transparent;border-radius:10px;height:40px;padding:0 12px;cursor:pointer;font-size:14px;color:var(--mute);justify-self:end}
+.cp:hover{border-color:var(--gold);color:var(--gold)}
+.nob .b2bc{display:none}.nob .head,.nob .row{grid-template-columns:minmax(0,1fr) 140px 110px 72px}
+.none{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:34px 20px;text-align:center;color:var(--mute)}
+.none b{color:var(--ink)}.none button{border:0;background:none;color:var(--gold);font-weight:600;cursor:pointer;text-decoration:underline;padding:4px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;font-size:14px;box-shadow:0 8px 24px #0005}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:18px 16px 28px}
+footer i{display:inline-block;width:7px;height:9px;background:var(--red);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;margin:0 6px;vertical-align:middle}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;padding:0 14px;cursor:pointer;font-size:14px;font-weight:500}
+.btn:hover{border-color:var(--gold);color:var(--gold)}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}.btn.pri:hover{background:var(--navy2);color:var(--goldl)}
+.btn[disabled]{opacity:.5;cursor:default}
+.mg[hidden],.upd[hidden],.ed[hidden],.er[hidden]{display:none}
+.upd{position:sticky;top:10px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--navy);color:#fff;border-radius:14px;padding:12px 14px 12px 16px;margin:0 0 14px;box-shadow:0 10px 30px #0b142355;border-left:4px solid var(--goldl);animation:pop .35s ease}
+.upd b{display:block}.upd span{color:#c3ccd9;font-size:14px}.upd>div{flex:1;min-width:200px}
+.upd .btn{border-color:#ffffff33;background:transparent;color:#fff}.upd .btn.pri{background:var(--goldl);border-color:var(--goldl);color:var(--navy)}
+@keyframes pop{from{transform:translateY(-8px);opacity:0}}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;margin-left:8px;vertical-align:2px;background:var(--hl);color:var(--gold)}
+.tag.new{background:#e3f4ea;color:#1d7a46}
+.st{font-size:13px;color:var(--mute)}
+.ed{position:fixed;inset:0;z-index:20;background:#0b1423aa;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px}
+.edp{background:var(--card);border-radius:18px;width:100%;max-width:900px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 30px 80px #0008;border:1px solid var(--line)}
+.edh,.edf{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:16px 18px}
+.edh{border-bottom:1px solid var(--line)}.edf{border-top:1px solid var(--line)}
+.edh h2{font:600 20px/1.2 Montserrat,sans-serif;margin:0;flex:1}
+.edh input{flex:1 1 220px;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
+.edb{overflow:auto;padding:6px 18px}
+.er,.erh{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px 130px 40px;gap:8px;align-items:center;padding:6px 0}
+.erh{font-size:12px;color:var(--mute);position:sticky;top:0;background:var(--card);padding-top:8px}
+.er input{width:100%;height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font-size:15px}
+.er input:focus{border-color:var(--gold);outline:0}
+.er input.bad{border-color:var(--red)}
+.er.add input{background:light-dark(#fffaf0,#1e2430)}
+.dl{width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:var(--mute);cursor:pointer;font-size:20px}
+.dl:hover{background:#b3122a1a;color:var(--red)}
+.edf .msg{flex:1;font-size:14px;color:var(--mute)}
+@media(max-width:720px){.iso{display:none}
+.edh h2{flex:1 1 100%}.edf .msg{flex:1 1 100%}.erh{display:none}.er{grid-template-columns:repeat(3,minmax(0,1fr)) 40px;border-bottom:1px solid var(--line);padding:10px 0}.er input:first-child{grid-column:1/-1}.kbd{display:none}
+.head{display:none}
+.row,.nob .row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n n" "t t" "m b";gap:6px 12px;padding:14px 16px}
+.row .nm{grid-area:n}.row .tube{grid-area:t}.row .mc{grid-area:m;text-align:left}.row .b2bc{grid-area:b;text-align:right}.row .cp{display:none}
+.lb{display:block;font-size:12px;color:var(--mute);margin-bottom:3px}
+.sw{margin-left:0}}
+@media(max-width:600px){.top{padding-bottom:78px}.hero{margin-top:26px}#q{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="data:image/jpeg;base64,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" alt="SASA Diagnostics logo">
+    <div><b>SASA DIAGNOSTICS</b><span>Clinical laboratory · Since 2015</span></div>
+    <div class="iso">ISO 9001:2015 certified</div>
+  </div>
+  <div class="hero">
+    <h1>Find a test, see its <em>price</em> instantly</h1>
+    <p class="sub">Search by test name, short form or condition — like “thyroid”, “sugar”, “LFT” or “vit D”.</p>
+  </div>
+</header>
+<main>
+  <form class="sbox" id="f" role="search">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search tests…" aria-label="Search tests" aria-controls="out">
+    <span class="kbd" id="kb">/</span>
+    <button type="button" class="clr" id="clr" hidden>Clear</button>
+  </form>
+  <div class="bar">
+    <span id="cnt"></span>
+    <label class="sw"><input type="checkbox" id="b2b" checked> Show B2B lab rates</label>
+  </div>
+  <div class="upd" id="upd" role="status" hidden>
+    <div><b>The rate list has been updated</b><span id="updt"></span></div>
+    <button class="btn" type="button" id="later">Later</button>
+    <button class="btn pri" type="button" id="apply">Refresh now</button>
+  </div>
+  <div id="out" aria-live="polite"></div>
+</main>
+<footer>Rates in Indian Rupees (₹) as per the SASA Diagnostics rate list<i></i>ISO 9001:2015 certified clinical laboratory<br><span class="st" id="st"></span></footer>
+
+<div class="toast" id="toast"></div>
+<script>
+{
+const RAW=[["Complete Blood Count (CBC), Haemogram - 3 PART", 500, 70, "EDTA"], ["Complete Blood Count (CBC), Haemogram - 5 PART", 500, 85, "EDTA"], ["Thyroid Stimulating Hormone (TSH)", 300, 60, "Serum"], ["Thyroid profile test - TFT (T3,T4,TSH)", 800, 100, "Serum"], ["Free Thyroid profile - Free TFT (FT3,FT4,TSH)", 750, 140, "Serum"], ["Aspartate Aminotransferase (AST/SGOT)", 250, 60, "Serum"], ["Alanine Transaminase (ALT/SGPT)", 250, 60, "Serum"], ["Liver Profile Mini", 500, 100, "Serum"], ["Liver Profile (10 Tests)", 700, 140, "Serum"], ["Renal Profile Mini (7 Tests)", 350, 100, "Serum"], ["Renal Profile Extended", 400, 160, "Serum"], ["Lipid (Cholesterol) Profile (8 Tests)", 800, 100, "Serum"], ["25-Hydroxy Vitamin D", 500, 210, "Serum"], ["Vitamin - B12", 900, 150, "Serum"], ["Glycosylated Hemoglobin (GHb/HBA1c)", 620, 95, "EDTA"], ["Glucose - Fasting", 90, 52, "Plasma"], ["Glucose - PLBS", 90, 52, "Plasma PP"], ["Glucose - Random", 90, 52, "Plasma"], ["Urine Routine Manual", 150, 65, "Urine"], ["Stool Examination", 350, 85, "Stool"], ["TB Gold Plus Gama Interferon (IGRA) WHO approved 4 Tube assay", 1800, 440, "Whole Blood"], ["Beta Human Chorionic Gonadotropin Hormone (BHCG) - SERUM", 500, 160, "Serum"], ["Dual Marker", 2000, 540, "Serum"], ["QUADRUPLE MARKER - SECOND TRIMESTER", 3375, 1140, "Serum"], ["STOOL C/S", 700, 160, "Stool"], ["Urine C/S", 900, 160, "Urine"], ["BLOOD C/S", 1000, 240, "Heparin"], ["PUS C/S Anaerobic", 1750, 1040, "Pus"], ["SPUTUM C/S", 700, 240, "Sputum"], ["Hemoglobin", 300, 70, "EDTA"], ["Absolute Eosinophil Count", 300, 80, "EDTA"], ["Widal Test (Slide Test)", 200, 75, "Serum"], ["Salmonella Typhi IgM (TYPHI DOT IgG & IgM) Rapid Card", 700, 160, "Serum"], ["Malarial Falciparum and Vivax Antigen (Parasite V & F)", 350, 120, "EDTA"], ["Erythrocyte Sedimentation Rate (ESR)", 150, 65, "EDTA"], ["Urea Serum", 300, 65, "Serum"], ["CRP Quantitative", 1000, 140, "Serum"], ["Uric Acid", 300, 65, "Serum"], ["Calcium Serum", 150, 65, "Serum"], ["Creatinine", 200, 60, "Serum"], ["Electrolytes - Serum", 550, 120, "Serum"], ["Follicle Stimulating Hormone (FSH)", 560, 110, "Serum"], ["Luteinising Hormone (LH)", 300, 110, "Serum"], ["Prolactin", 350, 110, "Serum"], ["Anti Mullerian Hormone (AMH)", 1300, 490, "Serum"], ["Prostate Specific Antigen (Total)", 700, 140, "Serum"], ["Blood Grouping (A,B,O) and Rh factor Screening", 300, 70, "EDTA"], ["SPUTUM AFB", 1000, 90, "Sputum"], ["Prothrombin Time (PT) with INR", 450, 140, "Citrate"], ["Total IgE", 700, 190, "Serum"], ["Blood Picture - Peripheral Smear Examination", 600, 140, "EDTA"], ["Rheumatoid Factor (RA test) Quantitative", 400, 150, "Serum"], ["Anti Cyclic Citrullinated Peptide Antibody (CCP)", 1700, 340, "Serum"], ["CA125 - Ovarian Cancer marker", 1000, 290, "Serum"], ["CA19.9 - Pancreatic Cancer Marker", 1600, 290, "Serum"], ["Microalbumin & Creatinine ratio", 500, 190, "Urine"], ["Lipase", 500, 140, "Serum"], ["Amylase Serum", 450, 130, "Serum"], ["Thyroxine - Free (FT4)", 400, 80, "Serum"], ["Phosphorus Serum", 350, 70, "Serum"], ["Estradiol (E2) Estrogen", 700, 190, "Serum"], ["Ammonia", 1000, 240, "Heparin"], ["Cholesterol - Total", 350, 65, "Serum"], ["Troponin I (Quantitative)", 1700, 440, "Serum"], ["Hepatitis B Surface antigen (HBsAg) - Rapid", 200, 100, "Serum"], ["Ferritin", 990, 190, "Serum"], ["Fluid Examination - Routine", 600, 140, "Body Fluids"], ["Iron Serum", 200, 80, "Serum"], ["AFP - SERUM", 800, 250, "Serum"], ["Gamma Glutamyl Transferase (GGT)", 200, 70, "Serum"], ["Procalcitonin", 1500, 790, "Serum"], ["Anti Streptolysin (ASO)", 600, 190, "Serum"], ["Creatine Kinase MB (CK-MB) Activity", 800, 220, "Serum"], ["ANTI TPO ANTIBODY", 1200, 440, "Serum"], ["Dengue Card IgG, IgM, NS1", 1100, 290, "Serum"], ["Bile Acids - Total", 1200, 440, "Serum"], ["Liver Profile Extended (15 Tests)", 1050, 190, "Serum"], ["Progesterone", 500, 190, "Serum"], ["Glucose Challenge Test", 100, 90, "Plasma"], ["HIV 1 & 2 Antibody - Rapid", 500, 140, "Serum"], ["HIV 1 & 2 Antibody Elisa", 500, 190, "Serum"], ["Hepatitis C Virus (HCV Antibody) - Rapid", 400, 140, "Serum"], ["HBSAG QUANTITATIVE", 1250, 190, "Serum"], ["HHH Profile", 900, 260, "Serum"], ["Hepatitis A virus - IgM (HAV - IgM)", 1350, 290, "Serum"], ["Testosterone - Total", 500, 140, "Serum"], ["Testosterone - Free", 1000, 340, "Serum"], ["Lactate Dehydrogenase (LDH)", 400, 100, "CSF"], ["Dihydrotestosterone (DHT)", 2200, 840, "Serum"], ["Total Protein, Albumin, Globulin, A/G Ratio", 400, 160, "Serum"], ["Troponin T Quantitative", 1800, 1040, "Serum"], ["MICROFILARIA IgG, IgM", 1800, 440, "EDTA"], ["Homocysteine Serum", 1000, 440, "Serum"], ["Carcino Embryonic Antigen (CEA)", 600, 220, "Serum"], ["Anti Nuclear Antibody (ANA)", 1700, 180, "Serum"], ["D-Dimer Quantitative", 1400, 340, "Citrate"], ["Nt Pro BNP | Nt Pro B-type natriuretic peptide", 2100, 1130, "Serum"], ["Hb Electrophoresis by HPLC", 2165, 339, "EDTA"], ["Activated Partial Thromboplastin Time (APTT/PTTK)", 500, 160, "Citrate"], ["PTH (Parathyroid Hormone)", 700, 340, "Serum"], ["Gene Xpert", 2200, 1240, "Any Specimen"]];
+const TUBE={EDTA:'#8e6fc4',Serum:'#e0b13a',Plasma:'#8f9aa8','Plasma PP':'#8f9aa8',Citrate:'#5fa8d8',Heparin:'#3fa66b',Urine:'#e5c85a',Stool:'#8a6240',Sputum:'#b9b38a',Pus:'#c9a24e','Whole Blood':'#b3122a',CSF:'#9fc6dd','Body Fluids':'#7fb7b0','Any Specimen':'#9aa3b0'};
+const AL=[
+[/cbc|haemogram/i,'cbc blood count hemogram haemogram cell'],[/thyroid|tsh|ft4|tpo/i,'thyroid t3 t4'],
+[/sgot|sgpt|liver|ggt|bile|protein, albumin/i,'liver lft'],[/renal|creatinine|urea|uric/i,'kidney kft rft renal'],
+[/lipid|cholesterol/i,'cholesterol lipid heart'],[/vitamin d/i,'vit d vitd d3 vitamin'],[/b12/i,'vit b12 vitb12 vitamin'],
+[/hba1c|glucose/i,'sugar diabetes'],[/fasting/i,'fbs'],[/plbs/i,'ppbs pp post'],[/random/i,'rbs'],[/hba1c/i,'a1c hba1c'],
+[/urine routine/i,'urine rme'],[/bhcg|dual marker|quadruple/i,'pregnancy prenatal hcg beta'],[/c\/s/i,'culture sensitivity cs'],
+[/widal|typhi/i,'typhoid fever'],[/malaria/i,'malaria mp fever'],[/dengue/i,'dengue ns1 fever'],[/crp/i,'c reactive protein inflammation'],
+[/hbsag|hepatitis b/i,'hepatitis b hbv'],[/hcv/i,'hepatitis c'],[/amh|fsh|lh\b|luteinising|prolactin|estradiol|progesterone/i,'hormone fertility female pcod'],
+[/prostate/i,'prostate psa'],[/blood grouping/i,'blood group abo rh'],[/prothrombin|aptt|d-dimer/i,'coagulation clotting inr'],
+[/troponin|ck-mb|bnp|homocysteine/i,'heart cardiac'],[/ca125|ca19|afp|cea|cancer|carcino/i,'cancer tumor marker'],
+[/gene xpert|afb|tb gold/i,'tb tuberculosis'],[/testosterone|dht/i,'male hormone'],[/ana\b|anti nuclear|rheumatoid|ccp|aso/i,'arthritis autoimmune joint'],
+[/electrolytes/i,'sodium potassium chloride na k'],[/electrophoresis/i,'thalassemia hplc'],[/ferritin|iron/i,'iron anemia anaemia'],
+[/hemoglobin$/i,'hb haemoglobin anemia'],[/eosinophil/i,'aec allergy'],[/ige/i,'allergy'],[/hiv/i,'hiv aids'],[/microalbumin/i,'kidney diabetes acr'],
+[/lipase|amylase/i,'pancreas'],[/pth/i,'parathyroid calcium'],[/peripheral smear/i,'ps pbs smear']];
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const build=rows=>rows.map(([name,mrp,b2b,sample],i)=>{let al='';for(const[r,w]of AL)if(r.test(name))al+=' '+w;
+  const nw=norm(name);return{i,name,mrp,b2b,sample,nw:nw.split(' '),nn:nw,al:norm(al+' '+sample).split(' ')}});
+let T=build(RAW),FLAG={};
+const POP=['Thyroid','Sugar','CBC','Liver','Kidney','Vitamin D','Lipid','Pregnancy','Dengue','Culture'];
+const $=id=>document.getElementById(id);
+const q=$('q'),out=$('out'),cnt=$('cnt'),b2b=$('b2b');
+let sel=-1,cur=[];
+try{if(localStorage.getItem('sasa-b2b')==='0')b2b.checked=false}catch(e){}
+const inr=n=>'₹'+n.toLocaleString('en-IN');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function lev(a,b){if(Math.abs(a.length-b.length)>1)return 9;const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++){d[i]=[i];for(let j=1;j<=n;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1),i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]?d[i-2][j-2]+1:9):j}return d[m][n]}
+function search(s){
+  const toks=norm(s).split(' ').filter(Boolean);if(!toks.length)return[];
+  const qs=toks.join(' '),res=[];
+  for(const t of T){let sc=0,ok=true;
+    for(const k of toks){let b=0;
+      if(t.nw.some(w=>w===k))b=10;else if(t.nw.some(w=>w.startsWith(k)))b=7;else if(t.al.some(w=>w===k))b=6;
+      else if(t.al.some(w=>w.startsWith(k)))b=4;else if(k.length>2&&t.nn.includes(k))b=3;
+      else if(k.length>3&&t.nw.concat(t.al).some(w=>lev(k,w.length>k.length?w.slice(0,k.length):w)<=1))b=1;
+      if(!b){ok=false;break}sc+=b}
+    if(ok){if(t.nn.startsWith(qs))sc+=12;else if(t.nn.includes(qs))sc+=5;sc-=t.name.length/200;res.push([sc,t])}}
+  return res.sort((a,b)=>b[0]-a[0]).map(r=>r[1]);
+}
+function hl(name,s){const toks=norm(s).split(' ').filter(k=>k.length);let h=esc(name);if(!toks.length)return h;
+  const re=new RegExp('\\b('+toks.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');
+  return h.split(/(&[a-z#0-9]+;)/).map(p=>p.startsWith('&')?p:p.replace(re,'<mark>$1</mark>')).join('')}
+function row(t,s,k){return `<div class="row${k===sel?' on':''}" data-k="${k}" role="option" aria-selected="${k===sel}">
+  <div class="nm">${hl(t.name,s)}${FLAG[t.name]?`<span class="tag${FLAG[t.name]==='New'?' new':''}">${FLAG[t.name]}</span>`:''}</div>
+  <div class="tube" style="--c:${TUBE[t.sample]||'#9aa3b0'}"><i></i>${esc(t.sample)}</div>
+  <div class="r mc"><span class="lb">Patient (MRP)</span><span class="mrp">${inr(t.mrp)}</span></div>
+  <div class="r b2bc"><span class="lb">Lab (B2B)</span><span class="b2b">${inr(t.b2b)}</span></div>
+  <button class="cp" data-c="${k}" type="button" aria-label="Copy ${esc(t.name)}">Copy</button></div>`}
+const HEAD=`<div class="head"><div>Test name</div><div>Sample</div><div class="r">Patient (MRP)</div><div class="r b2bc">Lab (B2B)</div><div></div></div>`;
+function render(){
+  const s=q.value,all=s.trim()==='*';
+  $('clr').hidden=!s;$('kb').hidden=!!s;
+  document.body.classList.toggle('nob',!b2b.checked);
+  if(!s.trim()){cur=[];sel=-1;
+    cnt.innerHTML=`<span class="n">${T.length}</span> tests available`;
+    out.innerHTML=`<div class="chips">${POP.map(p=>`<button class="chip" type="button" data-p="${p}">${p}</button>`).join('')}</div>
+    <p class="hint">Tip: press <b>/</b> to search, <b>↑ ↓</b> to move, <b>Enter</b> to copy a test's details. <button class="chip" type="button" data-p="*" style="height:32px;margin-left:6px">Browse all tests</button></p>`;return}
+  cur=all?[...T].sort((a,b)=>a.name.localeCompare(b.name)):search(s);
+  if(sel>=cur.length)sel=cur.length-1;
+  cnt.innerHTML=all?`Showing all <span class="n">${T.length}</span> tests, A–Z`:`<span class="n">${cur.length}</span> ${cur.length===1?'test':'tests'} found`;
+  if(!cur.length){out.innerHTML=`<div class="none"><b>No test matches “${esc(s)}”.</b><br>Try a shorter word or a short form like TSH, LFT or CBC — or <button type="button" data-p="*">browse all tests</button>.</div>`;return}
+  out.innerHTML=`<div class="list" role="listbox">${HEAD}${cur.map((t,k)=>row(t,all?'':s,k)).join('')}</div>`;
+}
+let tt;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),1800)}
+async function copy(t){const txt=`${t.name}\nPatient (MRP): ${inr(t.mrp)}${b2b.checked?`\nLab (B2B): ${inr(t.b2b)}`:''}\nSample: ${t.sample}\n— SASA Diagnostics`;
+  try{await navigator.clipboard.writeText(txt);toast('Copied: '+t.name)}catch(e){toast('Copy not allowed here')}}
+function mark(){out.querySelectorAll('.row').forEach(r=>{const on=+r.dataset.k===sel;r.classList.toggle('on',on);r.setAttribute('aria-selected',on);if(on)r.scrollIntoView({block:'nearest'})})}
+q.addEventListener('input',()=>{sel=q.value.trim()?0:-1;render()});
+$('f').addEventListener('submit',e=>{e.preventDefault();if(cur[sel])copy(cur[sel])});
+$('clr').addEventListener('click',()=>{q.value='';render();q.focus()});
+b2b.addEventListener('change',()=>{try{localStorage.setItem('sasa-b2b',b2b.checked?'1':'0')}catch(e){}render()});
+out.addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p){q.value=p.dataset.p;sel=0;render();q.focus();return}
+  const c=e.target.closest('[data-c]');if(c){copy(cur[+c.dataset.c]);return}
+  const r=e.target.closest('.row');if(r){sel=+r.dataset.k;mark();if(innerWidth<=720)copy(cur[sel])}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus();q.select();return}
+  if(e.key==='Escape'){q.value='';render();q.focus();return}
+  if(!cur.length)return;
+  if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(cur.length-1,sel+1);mark()}
+  else if(e.key==='ArrowUp'){e.preventDefault();sel=Math.max(0,sel-1);mark()}});
+/* ---------- live rate list (Google Sheet) ---------- */
+const SHEET_ID='1TM-j5ok0oVs_RBj8q80zDBsd4uFX8Whjsx-mVEqwS1Y', SHEET_TAB='Rates', POLL_MS=60000;
+const SRC=()=>`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(SHEET_TAB)}&t=${Date.now()}`;
+const st=$('st'),upd=$('upd');
+let pending=null,sig='',checked=null,failed=false,first=true;
+const rowsOf=()=>T.map(t=>[t.name,t.mrp,t.b2b,t.sample]);
+const sigOf=r=>JSON.stringify(r);
+function parseCSV(txt){const out=[];let row=[],f='',q=false;
+  for(let i=0;i<txt.length;i++){const c=txt[i];
+    if(q){if(c==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&txt[i+1]==='\n')i++;row.push(f);out.push(row);row=[];f=''}else f+=c}
+  if(f!==''||row.length){row.push(f);out.push(row)}return out}
+const num=v=>{const s=String(v).replace(/[^\d.]/g,'');return s===''?NaN:Math.round(+s)};
+function clean(rows){const o=[],seen=new Set();
+  for(const r of rows){if(r.length<4)continue;const n=String(r[0]).trim().slice(0,200),m=num(r[1]),b=num(r[2]),s=String(r[3]).trim().slice(0,40);
+    if(!n||!s||!Number.isFinite(m)||!Number.isFinite(b))continue;const k=n.toLowerCase();if(seen.has(k))continue;seen.add(k);o.push([n,m,b,s])}
+  return o.length?o:null}
+function diff(oldR,newR){const om=new Map(oldR.map(r=>[r[0].toLowerCase(),r])),nm=new Map(newR.map(r=>[r[0].toLowerCase(),r]));
+  const d={added:[],changed:[],removed:[]};
+  for(const[k,r]of nm){const o=om.get(k);if(!o)d.added.push(r[0]);else if(o[1]!==r[1]||o[2]!==r[2]||o[3]!==r[3])d.changed.push(r[0])}
+  for(const[k,r]of om)if(!nm.has(k))d.removed.push(r[0]);return d}
+const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+function summary(d){const p=[];if(d.added.length)p.push(pl(d.added.length,'new test'));if(d.changed.length)p.push(pl(d.changed.length,'price/sample change'));if(d.removed.length)p.push(pl(d.removed.length,'test')+' removed');return p.join(' · ')||'Details revised'}
+function stamp(){if(failed){st.textContent='Showing saved prices — the live rate list couldn’t be reached. Retrying automatically.';return}
+  st.textContent=checked?'Live prices · checked '+checked.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):''}
+function apply(rows,mark){if(mark){const df=diff(rowsOf(),rows);FLAG={};df.added.forEach(n=>FLAG[n]='New');df.changed.forEach(n=>FLAG[n]='Updated')}
+  T=build(rows);sig=sigOf(rows);pending=null;upd.hidden=true;try{localStorage.setItem('sasa-rates',sig)}catch(e){}render()}
+async function check(){
+  try{const r=await fetch(SRC(),{cache:'no-store'});if(!r.ok)throw 0;const rows=clean(parseCSV(await r.text()));if(!rows)throw 0;
+    failed=false;checked=new Date();const s=sigOf(rows);
+    if(first){first=false;if(s!==sig)apply(rows,false)}
+    else if(s!==sig&&(!pending||sigOf(pending)!==s)){pending=rows;$('updt').textContent=summary(diff(rowsOf(),rows))+'. Tap Refresh to see the latest prices.';upd.hidden=false}
+  }catch(e){failed=true}
+  stamp()}
+$('apply').addEventListener('click',()=>{if(!pending)return;const df=diff(rowsOf(),pending);apply(pending,true);
+  toast('Rate list refreshed'+(df.added.length+df.changed.length?' — changes are tagged':''))});
+$('later').addEventListener('click',()=>{upd.hidden=true});
+try{const c=clean(JSON.parse(localStorage.getItem('sasa-rates')||'null')||[]);if(c){T=build(c)}}catch(e){}
+sig=sigOf(rowsOf());
+render();q.focus();check();
+setInterval(()=>{if(document.visibilityState==='visible')check()},POLL_MS);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+}
+</script>
+</body>
+</html>
